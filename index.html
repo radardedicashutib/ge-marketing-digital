@@ -178,6 +178,9 @@ footer a{color:#5aa9ff}
 @media(max-width:850px){#servicesGrid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:560px){#servicesGrid{grid-template-columns:1fr;}}
 </style>
+<link rel="manifest" href="./ge-app.webmanifest">
+<link rel="icon" href="./ge-app-icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
 <header>
@@ -203,6 +206,8 @@ footer a{color:#5aa9ff}
 <div class="hero-actions">
 <a class="btn" href="#contato">SOLICITE UMA PROPOSTA →</a>
 <a class="btn secondary" href="#servicos">CONHEÇA A GE</a>
+<button type="button" class="btn secondary" id="geShareApp">📲 COMPARTILHAR</button>
+<button type="button" class="btn" id="geInstallApp">⬇️ BAIXAR APLICATIVO</button>
 </div>
 </div>
 <div class="hero-right">
@@ -1592,6 +1597,16 @@ await loadPublic();
 
 })();
 
+</script>
+<script>
+(()=>{let deferred=null;const share=document.getElementById('geShareApp'),install=document.getElementById('geInstallApp');const url=new URL('./',location.href).href;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;});
+window.addEventListener('appinstalled',()=>{deferred=null;install.hidden=true;install.style.display='none';});
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){install.hidden=true;install.style.display='none';}
+share.addEventListener('click',async()=>{const data={title:'GE Marketing Digital',text:'Conheça a GE Marketing Digital — tráfego pago e divulgação de marcas.',url};if(navigator.share){try{await navigator.share(data);return;}catch(e){if(e.name==='AbortError')return;}}window.open('https://wa.me/?text='+encodeURIComponent(data.text+' '+url),'_blank','noopener,noreferrer');});
+install.addEventListener('click',async()=>{if(deferred){const p=deferred;deferred=null;await p.prompt();await p.userChoice;}else{alert(/iPhone|iPad|iPod/i.test(navigator.userAgent)?'No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.':'Abra este site no Chrome, toque nos três pontos e escolha Instalar aplicativo ou Adicionar à tela inicial.');}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./ge-app-sw.js').catch(console.error);
+})();
 </script>
 </body>
 </html>
